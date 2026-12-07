@@ -5,6 +5,7 @@ package.preload["ISUI/ISComboBox"] = function() end
 package.preload["ISUI/ISLabel"] = function() end
 
 local calls = 0
+local builds = {}
 rawset(_G, "CharacterCreationMain", {
     createNameAndGender = function()
         calls = calls + 1
@@ -12,6 +13,15 @@ rawset(_G, "CharacterCreationMain", {
     end,
     setVisible = function() end,
     onRandomCharacter = function() end,
+    saveBuildStep2 = function(_, button)
+        if button.internal ~= "CANCEL" then
+            local name = button.parent.entry:getText()
+            if name ~= "" then builds[name] = "gender=1;" end
+        end
+    end,
+    loadOutfit = function() end,
+    readSavedOutfitFile = function() return builds end,
+    writeSaveFile = function(value) builds = value end,
 })
 rawset(_G, "CharacterCreationMainCharacterPanel", { loadJoypadButtons = function() end })
 rawset(_G, "UIFont", { Small = "small" })
@@ -75,6 +85,23 @@ local combo = screen.TIHYDAgeCombo
 combo.selected = 26
 combo.onChange(combo.target, combo)
 assert(TIHYD.pendingStartingAges[first] == 43, "Selection must be stored for the current descriptor")
+
+local saveButton = { internal = "OK", parent = { entry = { getText = function() return "Survivor" end } } }
+screen:saveBuildStep2(saveButton)
+assert(builds.Survivor == "gender=1;TIHYDStartingAge=43;", "Preset must include selected age")
+combo.selected = 1
+combo.onChange(combo.target, combo)
+screen:loadOutfit({ options = { "Survivor" }, selected = 1 })
+assert(combo.selected == 26 and TIHYD.pendingStartingAges[first] == 43, "Preset must restore selected age")
+builds.Legacy = "gender=1;"
+screen:loadOutfit({ options = { "Legacy" }, selected = 1 })
+assert(TIHYD.pendingStartingAges[first] == 43, "Legacy presets must leave age unchanged")
+builds.Invalid = "gender=1;TIHYDStartingAge=999;"
+screen:loadOutfit({ options = { "Invalid" }, selected = 1 })
+assert(TIHYD.pendingStartingAges[first] == 43, "Invalid ages must be ignored")
+saveButton.internal = "CANCEL"
+screen:saveBuildStep2(saveButton)
+assert(builds.Survivor == "gender=1;TIHYDStartingAge=43;", "Cancelling must not change presets")
 
 MainScreen.instance.desc = second
 nextAge = 55

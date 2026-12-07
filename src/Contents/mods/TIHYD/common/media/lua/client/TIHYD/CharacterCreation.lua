@@ -60,6 +60,41 @@ function CharacterCreationMain:createNameAndGender(...)
     return result
 end
 
+local saveBuildStep2 = CharacterCreationMain.saveBuildStep2
+---@diagnostic disable-next-line: duplicate-set-field
+function CharacterCreationMain:saveBuildStep2(button, ...)
+    -- The preset name button belongs to the name input modal.
+    local modal = button.parent
+    ---@cast modal ISTextBox
+    local name = button.internal ~= "CANCEL" and modal.entry:getText()
+    local result = saveBuildStep2(self, button, ...)
+    if name and name ~= "" and self.TIHYDAgeCombo then
+        local builds = CharacterCreationMain.readSavedOutfitFile()
+        if builds[name] then
+            local age = self.TIHYDAgeCombo.selected + TIHYD.MIN_STARTING_AGE - 1
+            builds[name] = builds[name] .. "TIHYDStartingAge=" .. age .. ";"
+            CharacterCreationMain.writeSaveFile(builds)
+        end
+    end
+    return result
+end
+
+local loadOutfit = CharacterCreationMain.loadOutfit
+---@diagnostic disable-next-line: duplicate-set-field
+function CharacterCreationMain:loadOutfit(box, ...)
+    local result = loadOutfit(self, box, ...)
+    local name = box.options[box.selected]
+    if name and self.TIHYDAgeCombo then
+        local build = CharacterCreationMain.readSavedOutfitFile()[name]
+        local age = build and tonumber(build:match(";TIHYDStartingAge=(%d+);"))
+        if age and age >= TIHYD.MIN_STARTING_AGE and age <= TIHYD.MAX_STARTING_AGE then
+            self.TIHYDDescriptor = MainScreen.instance.desc
+            selectAge(self, age)
+        end
+    end
+    return result
+end
+
 local setVisible = CharacterCreationMain.setVisible
 ---@diagnostic disable-next-line: duplicate-set-field
 function CharacterCreationMain:setVisible(visible, ...)
