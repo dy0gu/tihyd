@@ -16,12 +16,18 @@ rawset(_G, "CharacterCreationMain", {
     saveBuildStep2 = function(_, button)
         if button.internal ~= "CANCEL" then
             local name = button.parent.entry:getText()
-            if name ~= "" then builds[name] = "gender=1;" end
+            if name ~= "" then
+                builds[name] = "gender=1;"
+            end
         end
     end,
     loadOutfit = function() end,
-    readSavedOutfitFile = function() return builds end,
-    writeSaveFile = function(value) builds = value end,
+    readSavedOutfitFile = function()
+        return builds
+    end,
+    writeSaveFile = function(value)
+        builds = value
+    end,
 })
 rawset(_G, "CharacterCreationMainCharacterPanel", { loadJoypadButtons = function() end })
 rawset(_G, "UIFont", { Small = "small" })
@@ -86,7 +92,11 @@ combo.selected = 26
 combo.onChange(combo.target, combo)
 assert(TIHYD.pendingStartingAges[first] == 43, "Selection must be stored for the current descriptor")
 
-local saveButton = { internal = "OK", parent = { entry = { getText = function() return "Survivor" end } } }
+local saveButton = { internal = "OK", parent = { entry = {
+    getText = function()
+        return "Survivor"
+    end,
+} } }
 screen:saveBuildStep2(saveButton)
 assert(builds.Survivor == "gender=1;TIHYDStartingAge=43;", "Preset must include selected age")
 combo.selected = 1
