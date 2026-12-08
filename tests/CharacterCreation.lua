@@ -92,13 +92,13 @@ combo.selected = 26
 combo.onChange(combo.target, combo)
 assert(TIHYD.pendingStartingAges[first] == 43, "Selection must be stored for the current descriptor")
 
-local saveButton = { 
-    internal = "OK", 
+local saveButton = {
+    internal = "OK",
     parent = { entry = {
         getText = function()
             return "Survivor"
-         end,
-    } }, 
+        end,
+    } },
 }
 
 screen:saveBuildStep2(saveButton)
