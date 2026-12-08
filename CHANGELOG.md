@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.4](https://github.com/dy0gu/tihyd/compare/v2.2.3...v2.2.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* Save starting age in character presets ([4f47d0e](https://github.com/dy0gu/tihyd/commit/4f47d0eee38a410e62c043a0c888383335afa3e6))
+
 ## [2.2.3](https://github.com/dy0gu/tihyd/compare/v2.2.2...v2.2.3) (2026-11-08)
 
 
